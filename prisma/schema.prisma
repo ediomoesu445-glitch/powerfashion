@@ -1,0 +1,142 @@
+// PowerFashion — data model
+// SQLite for local/dev. To go to production, change provider to "postgresql"
+// and set DATABASE_URL to your Postgres connection string, then run migrate.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("staff") // "admin" | "staff"
+  createdAt    DateTime @default(now())
+}
+
+model Product {
+  id            String      @id @default(cuid())
+  slug          String      @unique
+  name          String
+  price         Int
+  category      String // ready-to-wear | fabrics | accessories
+  categoryLabel String
+  tag           String?
+  description   String
+  details       String      @default("[]") // JSON array of strings
+  sizes         String      @default("[]") // JSON array of strings
+  image         String?
+  stock         Int         @default(0)
+  featured      Boolean     @default(false)
+  active        Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  orderItems    OrderItem[]
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  ref           String      @unique
+  customerName  String
+  phone         String
+  email         String?
+  address       String
+  city          String
+  state         String
+  paymentMethod String
+  status        String      @default("new") // new | paid | shipped | delivered | cancelled
+  total         Int
+  createdAt     DateTime    @default(now())
+  items         OrderItem[]
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name      String
+  price     Int
+  size      String?
+  quantity  Int
+}
+
+model Booking {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  service   String
+  date      String?
+  notes     String?
+  status    String   @default("new") // new | confirmed | completed | cancelled
+  createdAt DateTime @default(now())
+}
+
+model Inquiry {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?
+  message   String
+  status    String   @default("new") // new | read | replied
+  createdAt DateTime @default(now())
+}
+
+model Collection {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  season    String
+  blurb     String
+  cover     String?
+  variant   String   @default("editorial")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model Media {
+  id        String   @id @default(cuid())
+  url       String
+  type      String   // "image" | "video"
+  category  String   // ready-to-wear | accessories | fabrics | bespoke
+  title     String?
+  createdAt DateTime @default(now())
+}
+
+model Customer {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String?
+  address      String?
+  city         String?
+  state        String?
+  passwordHash String?
+  notifyNew    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  reviews      Review[]
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  productId  String
+  rating     Int
+  body       String
+  approved   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@unique([customerId, productId])
+}

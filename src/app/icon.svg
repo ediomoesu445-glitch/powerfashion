@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" width="72" height="72">
+  <defs>
+    <pattern id="pf-s" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45 36 36)">
+      <line x1="0" y1="0" x2="0" y2="5" stroke="#C8A84B" stroke-width="0.5"/>
+    </pattern>
+    <clipPath id="pf-c">
+      <circle cx="36" cy="36" r="25.8"/>
+    </clipPath>
+  </defs>
+  <circle cx="36" cy="36" r="36" fill="#1B1714"/>
+  <circle cx="36" cy="36" r="32" fill="none" stroke="#C8A84B" stroke-width="1.6"/>
+  <path d="M36,1.5 L37.9,4 L36,6.5 L34.1,4 Z" fill="#C8A84B"/>
+  <path d="M65.5,36 L68,34.1 L70.5,36 L68,37.9 Z" fill="#C8A84B"/>
+  <path d="M36,65.5 L37.9,68 L36,70.5 L34.1,68 Z" fill="#C8A84B"/>
+  <path d="M1.5,36 L4,34.1 L6.5,36 L4,37.9 Z" fill="#C8A84B"/>
+  <circle cx="58.6" cy="13.4" r="1.2" fill="#C8A84B" opacity="0.55"/>
+  <circle cx="13.4" cy="13.4" r="1.2" fill="#C8A84B" opacity="0.55"/>
+  <circle cx="58.6" cy="58.6" r="1.2" fill="#C8A84B" opacity="0.55"/>
+  <circle cx="13.4" cy="58.6" r="1.2" fill="#C8A84B" opacity="0.55"/>
+  <circle cx="36" cy="36" r="26.8" fill="none" stroke="#C8A84B" stroke-width="0.6" opacity="0.45"/>
+  <rect x="0" y="0" width="72" height="72" fill="url(#pf-s)" clip-path="url(#pf-c)" opacity="0.12"/>
+  <path d="M 19,54 L 19,18 H 29 C 41,18 41,36 29,36 H 19" fill="none" stroke="#C8A84B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 43,54 L 43,18 H 53 M 43,32 H 51" fill="none" stroke="#C8A84B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
