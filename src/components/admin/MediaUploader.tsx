@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, UploadCloud } from "lucide-react";
+import { uploadMedia } from "@/lib/upload-media";
 
 const field =
   "w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:outline-none transition-colors";
@@ -35,15 +36,8 @@ export function MediaUploader() {
     setError("");
     setDone(false);
 
-    const fd = new FormData();
-    fd.append("file", file);
-    fd.append("category", category);
-    fd.append("title", title);
-
     try {
-      const res = await fetch("/api/admin/media", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Upload failed.");
+      await uploadMedia(file, category, title);
       setTitle("");
       if (fileRef.current) fileRef.current.value = "";
       setDone(true);

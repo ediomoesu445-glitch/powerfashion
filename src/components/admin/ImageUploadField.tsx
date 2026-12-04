@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { Images, UploadCloud, X } from "lucide-react";
 import { MediaPickerModal } from "./MediaPickerModal";
+import { uploadMedia } from "@/lib/upload-media";
 
 const field =
   "w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:outline-none transition-colors";
@@ -20,15 +21,10 @@ export function ImageUploadField({ defaultValue }: { defaultValue?: string }) {
     if (!file) return;
     setBusy(true);
     setError("");
-    const fd = new FormData();
-    fd.append("file", file);
     const catEl = document.getElementById("category") as HTMLSelectElement | null;
-    fd.append("category", catEl?.value || "ready-to-wear");
     try {
-      const res = await fetch("/api/admin/media", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Upload failed.");
-      setUrl(data.media.url);
+      const media = await uploadMedia(file, catEl?.value || "ready-to-wear");
+      setUrl(media.url);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed.");
     } finally {

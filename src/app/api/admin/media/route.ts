@@ -4,6 +4,12 @@ import path from "path";
 import { randomBytes } from "crypto";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
+import {
+  MEDIA_CATEGORIES as CATEGORIES,
+  MAX_IMAGE,
+  MAX_VIDEO,
+  isBlobUrl,
+} from "@/lib/media-limits";
 
 export async function GET(req: Request) {
   const user = await getSessionUser();
@@ -22,14 +28,38 @@ export async function GET(req: Request) {
   return NextResponse.json({ media });
 }
 
-const CATEGORIES = ["ready-to-wear", "accessories", "fabrics", "bespoke"];
-const MAX_IMAGE = 8 * 1024 * 1024; // 8 MB
-const MAX_VIDEO = 60 * 1024 * 1024; // 60 MB
-
 export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // Production: the browser already uploaded the file to Vercel Blob, so we
+  // only record it in the media library.
+  if (req.headers.get("content-type")?.includes("application/json")) {
+    const body = await req.json().catch(() => null);
+    const url = String(body?.url || "");
+    const type = body?.type === "video" ? "video" : "image";
+    const category = String(body?.category || "");
+    const title = String(body?.title || "").trim();
+    if (!isBlobUrl(url)) {
+      return NextResponse.json({ error: "Invalid file URL." }, { status: 400 });
+    }
+    if (!CATEGORIES.includes(category)) {
+      return NextResponse.json({ error: "Invalid category." }, { status: 400 });
+    }
+    const media = await prisma.media.create({
+      data: { url, type, category, title: title || null },
+    });
+    return NextResponse.json({ ok: true, media });
+  }
+
+  // Vercel's file system is read-only, so local saving only works in dev.
+  if (process.env.VERCEL) {
+    return NextResponse.json(
+      { error: "Uploads need Vercel Blob. Connect a Blob store to this project." },
+      { status: 500 },
+    );
   }
 
   const form = await req.formData();

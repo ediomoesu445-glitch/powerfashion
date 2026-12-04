@@ -5,12 +5,20 @@ import { unlink } from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/guard";
+import { del } from "@vercel/blob";
+import { isBlobUrl } from "@/lib/media-limits";
 
 export async function deleteMedia(id: string) {
   await requireUser();
   const media = await prisma.media.findUnique({ where: { id } });
   if (media) {
-    if (media.url.startsWith("/uploads/")) {
+    if (isBlobUrl(media.url)) {
+      try {
+        await del(media.url);
+      } catch {
+        /* file may already be gone */
+      }
+    } else if (media.url.startsWith("/uploads/")) {
       try {
         await unlink(path.join(process.cwd(), "public", media.url));
       } catch {
